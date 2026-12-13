@@ -11,10 +11,89 @@ from database import (
     initialize_memory,
     save_memory,
     load_memories,
-    delete_memory
+    delete_memory,
+    register_user,
+    authenticate_user
 )
 
 initialize_memory()
+
+initialize_database()
+
+# Login state
+if "user_id" not in st.session_state:
+    st.session_state.user_id = None
+
+if st.session_state.user_id is None:
+
+    st.title("Welcome to simpla")
+    st.write("Your personal AI assistant")
+
+    login_tab, signup_tab = st.tabs(["Login", "Create Account"])
+
+    with login_tab:
+        st.subheader("Login")
+     
+        with st.form("login_form"):
+            email = st.text_input("Email address")
+            password = st.text_input(
+                "Password",
+                type="password"
+            )
+            login_button = st.form_submit_button("Login")
+
+            if login_button:
+                if not email.strip() or not password:
+                    st.error("Please enter your email and password.")
+                else:
+                    user_id = authenticate_user(email, password)
+
+                    if user_id is not None:
+                        st.session_state.user_id = user_id
+                        st.rerun()
+                    else:
+                        st.error("Incorrect email or password.")
+
+    with signup_tab:
+        st.subheader("Create your account")
+
+        with st.form("signup_form"):
+            new_email = st.text_input("Email address")
+            new_password = st.text_input(
+                "Create password",
+                type="password"
+            )
+            confirm_password = st.text_input(
+                "Confirm password",
+                type="password"
+            )
+
+            signup_button = st.form_submit_button("Create Account")
+
+            if signup_button:
+                if new_password != confirm_password:
+                    st.error("Passwords do not match.")
+
+                else:
+                    try:
+                        user_id = register_user(
+                            new_email,
+                            new_password
+                        )
+
+                        st.session_state.user_id = user_id
+                        st.success("Account created successfully!")
+                        st.rerun()
+
+                    except ValueError as error:
+                        st.error(str(error))
+
+    st.stop()
+
+
+# Current logged-in user
+user_id = st.session_state.user_id
+
 
 # =====================================
 # 1. APPLICATION SETTINGS
@@ -61,10 +140,16 @@ USER'S SAVED MEMORIES:
 # 2. INITIALIZE DATABASE
 # =====================================
 
+
 initialize_database()
 
 if "messages" not in st.session_state:
-    st.session_state.messages = load_messages()
+    st.session_state.messages = load_messages(user_id)
+
+if st.sidebar.button("Logout"):
+    st.session_state.user_id = None
+    st.session_state.pop("messages", None)
+    st.rerun()
 
 
 # =====================================
@@ -188,7 +273,7 @@ def check_ollama():
 def generate_response(messages):
 
     # Load saved personal memories
-    memories = load_memories()
+    memories = load_memories(user_id)
 
     memory_text = "\n".join(
         f"- {item['content']}"
@@ -295,7 +380,7 @@ if st.button("Save Memory", use_container_width=True):
 
 st.markdown("#### Saved Memories")
 
-memories = load_memories()
+memories = load_memories(user_id)
 
 if memories:
 
