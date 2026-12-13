@@ -1,4 +1,6 @@
 
+from urllib import response
+
 import streamlit as st
 import requests
 
@@ -474,7 +476,7 @@ if prompt:
 
     st.session_state.messages.append(user_message)
 
-    save_message("user", prompt)
+    save_message(user_id, "user", prompt)
 
     with st.chat_message("user"):
         st.markdown(prompt)
@@ -502,7 +504,7 @@ if prompt:
                         assistant_message
                     )
 
-                    save_message("assistant", answer)
+                    save_message(user_id, "assistant", response)
 
                 except requests.Timeout:
 
