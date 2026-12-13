@@ -1,5 +1,4 @@
 
-from urllib import response
 
 import streamlit as st
 import requests
@@ -101,11 +100,7 @@ user_id = st.session_state.user_id
 # 1. APPLICATION SETTINGS
 # =====================================
 
-st.set_page_config(
-    page_title="simpla AI",
-    page_icon="🤖",
-    layout="wide"
-)
+
 
 OLLAMA_URL = "http://localhost:11434"
 MODEL = "qwen2.5:1.5b"
@@ -136,7 +131,11 @@ Do not claim to remember something that is not provided.
 USER'S SAVED MEMORIES:
 {memories}
 """
-
+st.set_page_config(
+    page_title="simpla AI",
+    page_icon="🤖",
+    layout="wide"
+)
 
 # =====================================
 # 2. INITIALIZE DATABASE
@@ -359,7 +358,7 @@ with st.sidebar:
         use_container_width=True
     ):
 
-        clear_messages()
+        clear_messages(user_id)
         st.session_state.messages = []
         st.rerun()
 
@@ -376,7 +375,7 @@ memory_input = st.text_input(
 if st.button("Save Memory", use_container_width=True):
 
     if memory_input.strip():
-        save_memory(memory_input.strip())
+        save_memory(user_id, memory_input.strip())
         st.success("Memory saved!")
         st.rerun()
 
@@ -394,7 +393,7 @@ if memories:
             "Delete",
             key=f"delete_memory_{memory['id']}"
         ):
-            delete_memory(memory["id"])
+            delete_memory(user_id, memory["id"])
             st.rerun()
 
 else:
@@ -504,7 +503,7 @@ if prompt:
                         assistant_message
                     )
 
-                    save_message(user_id, "assistant", response)
+                    save_message(user_id, "assistant", answer)
 
                 except requests.Timeout:
 
